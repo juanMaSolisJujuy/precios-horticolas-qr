@@ -41,7 +41,7 @@ def consulta_a_vector_768(consulta: str) -> str:
     vec_norm = [x / norma for x in arr]
     return "[" + ",".join(f"{x:.6f}" for x in vec_norm) + "]"
 
-st.title("🥬 Precios Hortícolas — Jujuy")
+st.title("🥬 Precios Hortícolas | Jujuy")
 st.caption("Consulta híbrida: Esquema Relacional + Búsqueda Semántica (`PostgreSQL + pgvector`) — FCA / FI - UNJu")
 
 tab_sem, tab_rel = st.tabs(["🔍 Búsqueda Semántica", "📊 Matriz Relacional (P_ijkt)"])
