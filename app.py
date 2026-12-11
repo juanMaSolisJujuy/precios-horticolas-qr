@@ -22,7 +22,7 @@ def texto_a_vector(texto: str) -> str:
     )
     return "[" + ",".join(str(v) for v in resp.embeddings[0].values) + "]"
 
-st.title("🥬 Precios Hortícolas — Jujuy")
+st.title("🥬 Precios Hortícolas | Jujuy")
 st.caption("Consulta híbrida: Esquema Relacional + Búsqueda Semántica (`PostgreSQL + pgvector`)")
 
 # Botón en el menú lateral para llenar los vectores faltantes
