@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden] { display: none !important; }</style>
+<title>Recorrido del relevamiento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Archivo+Narrow:wght@600&family=Chivo+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #fbfbf9; --superficie: #ffffff; --tinte: #f2f3ef; --texto: #0e0f0d; --texto-atenuado: #55605a;
+  --linea: #dcdeda; --barra: #0e0f0d; --sobre-barra: #fbfbf9; --accion: #f0a500; --sobre-accion: #17120a; --navegar: #1a5490;
+  --firme-fondo: #d6f0e2; --firme-texto: #0e5236;
+  --suspenso-fondo: #e6e3da; --suspenso-texto: #4f4a3d;
+  --descartado-fondo: #fadcdc; --descartado-texto: #7a2323;
+  --suelo: #e6e3d8; --vereda: #cdcac0; --calle: #8f918c; --raya-calle: #e3b93c;
+  --pared: #c3c0b6; --piso-local: #eadfc6; --piso-alm: #e6d3b3; --piso-super: #dfe4e0; --piso-oficina: #d9dfe6;
+  --mueble: #b98655; --mueble-tapa: #d3a875; --cajon: #c79a62;
+  --tomate: #d6402f; --banana: #f0c93a; --verdura: #5fa24b; --papa: #b89466; --zapallo: #e38a2b;
+  --piel: #e8b793; --pelo: #3a2a1d; --ropa-relevador: #3d6fa8; --ropa-comerciante: #738a5c; --ropa-admin: #61616e; --delantal: #f3efe4;
+  --servidor: #6f8399; --db: #8197ad; --pantalla: #1c2937; --vidrio: #bcd3dc; --toldo: #cf9b3d;
+  --prod1: #c9503f; --prod2: #3f7ab8; --prod3: #e2b83f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --fondo: #0c0d0b; --superficie: #141613; --tinte: #191c18; --texto: #f4f5f1; --texto-atenuado: #9aa39c;
+    --linea: #2a2d28; --barra: #000000; --sobre-barra: #f4f5f1; --accion: #ffb82e; --sobre-accion: #171200; --navegar: #7fb3e8;
+    --firme-fondo: #12301f; --firme-texto: #74d7a6;
+    --suspenso-fondo: #2c2a24; --suspenso-texto: #c9c2ae;
+    --descartado-fondo: #37201f; --descartado-texto: #f09b9b;
+    --suelo: #1d201b; --vereda: #2c2f29; --calle: #101210; --raya-calle: #b28a1c;
+    --pared: #666a62; --piso-local: #3b372d; --piso-alm: #3a3328; --piso-super: #343a3a; --piso-oficina: #2f353d;
+    --mueble: #8a6234; --mueble-tapa: #a07848; --cajon: #966c3c;
+    --tomate: #e0553f; --banana: #e6bd2e; --verdura: #54994a; --papa: #a78458; --zapallo: #d98424;
+    --piel: #d6a07a; --pelo: #5a4330; --ropa-relevador: #5088c4; --ropa-comerciante: #8aa372; --ropa-admin: #8d8d9c; --delantal: #d9d4c5;
+    --servidor: #50667d; --db: #647e9a; --pantalla: #0b141d; --vidrio: #4c6a76; --toldo: #a97a22;
+    --prod1: #d4604d; --prod2: #4a88c8; --prod3: #d9ad34;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fondo: #0c0d0b; --superficie: #141613; --tinte: #191c18; --texto: #f4f5f1; --texto-atenuado: #9aa39c;
+  --linea: #2a2d28; --barra: #000000; --sobre-barra: #f4f5f1; --accion: #ffb82e; --sobre-accion: #171200; --navegar: #7fb3e8;
+  --firme-fondo: #12301f; --firme-texto: #74d7a6;
+  --suspenso-fondo: #2c2a24; --suspenso-texto: #c9c2ae;
+  --descartado-fondo: #37201f; --descartado-texto: #f09b9b;
+  --suelo: #1d201b; --vereda: #2c2f29; --calle: #101210; --raya-calle: #b28a1c;
+  --pared: #666a62; --piso-local: #3b372d; --piso-alm: #3a3328; --piso-super: #343a3a; --piso-oficina: #2f353d;
+  --mueble: #8a6234; --mueble-tapa: #a07848; --cajon: #966c3c;
+  --tomate: #e0553f; --banana: #e6bd2e; --verdura: #54994a; --papa: #a78458; --zapallo: #d98424;
+  --piel: #d6a07a; --pelo: #5a4330; --ropa-relevador: #5088c4; --ropa-comerciante: #8aa372; --ropa-admin: #8d8d9c; --delantal: #d9d4c5;
+  --servidor: #50667d; --db: #647e9a; --pantalla: #0b141d; --vidrio: #4c6a76; --toldo: #a97a22;
+  --prod1: #d4604d; --prod2: #4a88c8; --prod3: #d9ad34;
+}
+body { background: var(--fondo); color: var(--texto); margin: 0; }
+
+* { box-sizing: border-box; }
+.app {
+  font-family: 'Archivo', system-ui, sans-serif; font-size: 16px; line-height: 1.4;
+  background: var(--fondo); color: var(--texto);
+  min-height: 100%; display: flex; flex-direction: column;
+}
+.rot { font-family: 'Archivo Narrow', 'Archivo', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.num { font-family: 'Chivo Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--navegar); outline-offset: 2px; }
+
+.barra {
+  background: var(--barra); color: var(--sobre-barra); border-bottom: 2px solid var(--accion);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+}
+.barra h1 { margin: 0; font-size: 18px; font-weight: 700; }
+.barra .sub { color: var(--sobre-barra); opacity: .7; font-size: 14px; }
+.barra .espacio { flex: 1; }
+.chip { display: inline-block; font-family: 'Archivo Narrow', 'Archivo', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; line-height: 1; padding: 5px 10px; border-radius: 999px; }
+.chip-proto { background: var(--suspenso-fondo); color: var(--suspenso-texto); }
+.chip-borrador, .chip-pendiente { background: var(--suspenso-fondo); color: var(--suspenso-texto); }
+.chip-cerrado, .chip-guardada { background: var(--firme-fondo); color: var(--firme-texto); }
+.btn {
+  min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: 8px;
+  border: 2px solid var(--linea); background: var(--superficie); color: var(--texto); font-weight: 600;
+}
+.btn:hover { border-color: var(--texto-atenuado); }
+.btn[disabled] { opacity: .4; cursor: default; }
+.btn-barra { background: transparent; color: var(--sobre-barra); border-color: var(--texto-atenuado); min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.btn-barra:hover { border-color: var(--sobre-barra); }
+.btn-primario { background: var(--barra); color: var(--sobre-barra); border-color: var(--barra); min-width: 110px; }
+.btn-accion { background: var(--accion); color: var(--sobre-accion); border-color: var(--accion); font-weight: 700; font-size: 18px; padding: 12px 22px; }
+
+.cuerpo {
+  flex: 1; width: 100%; margin-inline: auto; max-width: 1180px;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1700px) { .cuerpo { max-width: 1700px; } }
+.escenario { position: relative; background: var(--tinte); border: 2px solid var(--linea); border-radius: 12px; overflow: hidden; }
+.escenario svg { display: block; width: 100%; height: auto; }
+.panel-caja { min-width: 0; }
+.panel { height: 100%; }
+@media (min-width: 960px) {
+  .cuerpo { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "esc panel" "franja franja"; }
+  .escenario { grid-area: esc; }
+  .panel-caja { grid-area: panel; }
+  .escenario { display: flex; align-items: center; }
+  .franja { grid-area: franja; }
+}
+
+/* SVG: rótulos, burbujas, efectos */
+.pil-fondo { fill: var(--superficie); stroke: var(--linea); stroke-width: 2; }
+.pil-txt { font-family: 'Archivo Narrow', 'Archivo', sans-serif; font-weight: 600; font-size: 27px; letter-spacing: .06em; text-transform: uppercase; fill: var(--texto); }
+.pil.act .pil-fondo { fill: var(--accion); stroke: var(--accion); }
+.pil.act .pil-txt { fill: var(--sobre-accion); }
+.bur-fondo { fill: var(--barra); }
+.bur-txt { font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 25px; fill: var(--sobre-barra); }
+.bur-txt.mono { font-family: 'Chivo Mono', monospace; font-size: 23px; font-variant-numeric: tabular-nums; }
+.bur-txt .ok { fill: var(--accion); font-weight: 700; }
+.bur-in { transform-box: fill-box; transform-origin: 50% 100%; animation: aparece .35s ease-out both; }
+@keyframes aparece { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+.zl { fill: none; stroke: var(--navegar); stroke-width: 2.5; stroke-linejoin: round; }
+.zl.disc { stroke-dasharray: 9 7; }
+.zl.act { stroke-width: 6; }
+.anillo { fill: none; stroke: var(--accion); stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: pulso 1.8s ease-out infinite; }
+@keyframes pulso { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+#relevador { transition: transform 1.2s ease-in-out; }
+.paq { fill: var(--accion); stroke: var(--barra); stroke-width: 2; }
+.ruta-paq { fill: none; stroke: var(--accion); stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; opacity: .8; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* portada */
+.portada { position: absolute; inset: 0; display: flex; align-items: center; padding: 16px; background: transparent; }
+.portada[hidden] { display: none; }
+.portada-caja { background: var(--superficie); border: 2px solid var(--linea); border-top: 2px solid var(--texto); border-radius: 12px; padding: 22px 24px; width: min(480px, 100%); }
+.portada-caja .rot { color: var(--texto-atenuado); font-size: 14px; }
+.portada-caja h2 { margin: 6px 0 10px; font-size: 28px; line-height: 1.15; font-weight: 700; }
+.portada-caja p { margin: 0 0 18px; color: var(--texto-atenuado); font-size: 16px; }
+
+/* franja: tarjeta + controles */
+.franja { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 960px) { .franja { grid-template-columns: minmax(0, 1fr) auto; } }
+.tarjeta { background: var(--superficie); border: 2px solid var(--linea); border-top: 2px solid var(--texto); border-radius: 12px; padding: 12px 16px; min-height: 130px; }
+.tarjeta .ruta { color: var(--texto-atenuado); font-size: 14px; }
+.tarjeta h2 { margin: 2px 0 4px; font-size: 25px; line-height: 1.15; font-weight: 700; }
+.tarjeta p { margin: 0 0 8px; font-size: 16px; }
+.tarjeta .estado { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--texto-atenuado); }
+.controles { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.zoom-valor { min-width: 52px; text-align: center; font-family: 'Chivo Mono', monospace; font-variant-numeric: tabular-nums; font-weight: 600; }
+.puntos { display: flex; flex-wrap: wrap; gap: 0; }
+.punto { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; border-radius: 8px; }
+.punto::before { content: ''; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--texto-atenuado); background: transparent; }
+.punto.hecho::before { background: var(--texto); border-color: var(--texto); }
+.punto.actual::before { background: var(--accion); border-color: var(--accion); width: 18px; height: 18px; }
+
+/* panel lateral */
+.panel-tit { color: var(--texto-atenuado); font-size: 14px; margin: 0 0 6px; }
+.pantalla { background: var(--superficie); border: 2px solid var(--linea); border-radius: 12px; overflow: hidden; }
+.pantalla-barra { background: var(--barra); color: var(--sobre-barra); border-bottom: 2px solid var(--accion); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pantalla-barra b { font-size: 15px; font-weight: 700; }
+.pantalla-cuerpo { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.campo .rot { font-size: 12px; color: var(--texto-atenuado); display: block; }
+.campo b { font-weight: 600; }
+.vacio { color: var(--texto-atenuado); font-size: 15px; padding: 8px 0; }
+.linea { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linea); }
+.linea:first-of-type { border-top: 0; }
+.linea .izq { min-width: 0; }
+.linea .izq b { display: block; font-weight: 600; font-size: 15px; }
+.linea .meta { font-size: 13px; color: var(--texto-atenuado); }
+.linea .der { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.linea .precio { font-family: 'Chivo Mono', monospace; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.chip-mini { font-size: 11px; padding: 3px 8px; }
+.marca { font-family: 'Archivo Narrow', sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 600; border: 1px solid var(--navegar); color: var(--navegar); border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+.aviso { padding: 8px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.aviso.suspenso { background: var(--suspenso-fondo); color: var(--suspenso-texto); }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.checks li { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.checks .tilde { width: 22px; height: 22px; border-radius: 50%; background: var(--firme-fondo); color: var(--firme-texto); display: grid; place-items: center; font-size: 14px; }
+.boton-deco { align-self: stretch; text-align: center; background: var(--accion); color: var(--sobre-accion); font-weight: 700; padding: 11px; border-radius: 8px; font-size: 16px; }
+.lista-rel { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 14px; }
+.lista-rel:first-of-type { border-top: 0; }
+.lista-rel b { display: block; font-weight: 600; }
+.lista-rel .meta { color: var(--texto-atenuado); font-size: 13px; }
+.chico { font-size: 13px; color: var(--texto-atenuado); }
+.graf text { font-family: 'Chivo Mono', monospace; font-size: 12px; fill: var(--texto); font-variant-numeric: tabular-nums; }
+.graf .ej { fill: var(--texto-atenuado); font-size: 11px; }
+.graf .nom { font-family: 'Archivo', sans-serif; font-size: 13px; font-weight: 600; }
+.graf .grilla { stroke: var(--linea); stroke-width: 1; }
+.graf .barra-g { fill: var(--navegar); }
+.sp { width: 8px; }
+@media (max-width: 480px) { .btn { padding: 8px 10px; min-width: 40px; } .btn-primario { min-width: 88px; } .sp { display: none; } .fila { gap: 6px; } }
+.pie { text-align: center; color: var(--texto-atenuado); font-size: 13px; padding-block: 8px 12px; }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="barra">
+    <h1>Relevamiento de Precios</h1>
+    <span class="sub">Recorrido de un relevamiento</span>
+    <span class="chip chip-proto">Prototipo</span>
+    <span class="espacio"></span>
+    <button class="btn btn-barra" id="btn-pantalla-completa" type="button">Pantalla completa</button>
+  </header>
+
+  <main class="cuerpo">
+    <section class="escenario" aria-label="Escenario">
+      <svg id="escena" role="img" aria-label="Escena isométrica de una cuadra con una verdulería, un almacén, un supermercado, un comercio sin registrar, el backend y la administración" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="portada" id="portada">
+        <div class="portada-caja">
+          <span class="rot">Relevamiento de Precios</span>
+          <h2>Del precio en la góndola al dato para analizar</h2>
+          <p>Hoy los precios se relevan con una aplicación de terceros que no se puede adaptar. Este sistema propio cubre el recorrido completo: la carga en el comercio, el guardado en una base única y el análisis de cómo varían los precios.</p>
+          <button class="btn btn-accion" id="btn-iniciar" type="button">Ver el recorrido</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="franja" aria-label="Paso actual y controles">
+      <div class="tarjeta" aria-live="polite">
+        <div class="ruta rot" id="t-ruta"></div>
+        <h2 id="t-titulo"></h2>
+        <p id="t-texto"></p>
+        <div class="estado" id="t-estado"></div>
+      </div>
+      <div class="controles">
+        <div class="fila">
+          <button class="btn" id="btn-anterior" type="button" aria-label="Paso anterior">◀</button>
+          <button class="btn btn-primario" id="btn-pausa" type="button">Reproducir</button>
+          <button class="btn" id="btn-siguiente" type="button" aria-label="Paso siguiente">▶</button>
+          <span class="sp"></span>
+          <button class="btn" id="btn-zoom-menos" type="button" aria-label="Alejar">−</button>
+          <span class="zoom-valor" id="zoom-valor" aria-live="polite">100%</span>
+          <button class="btn" id="btn-zoom-mas" type="button" aria-label="Acercar">+</button>
+        </div>
+        <div class="puntos" id="puntos" role="group" aria-label="Progreso del recorrido"></div>
+      </div>
+    </section>
+
+    <div class="panel-caja">
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </main>
+
+  <footer class="pie">Prototipo de ejemplo</footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ============ Helper isométrico 2:1 ============ */
+var U = 30, K = 0.866;
+function P(x, y, z) { z = z || 0; return [(x - y) * U * K, (x + y) * U * 0.5 - z * U]; }
+function r1(n) { return Math.round(n * 10) / 10; }
+function pts(a) { return a.map(function (p) { return r1(p[0]) + ',' + r1(p[1]); }).join(' '); }
+function poly(a, tok, extra) { return '<polygon points="' + pts(a) + '" style="fill:var(--' + tok + ')" ' + (extra || '') + '/>'; }
+function sombra(a, op) { return '<polygon points="' + pts(a) + '" fill="black" opacity="' + op + '"/>'; }
+
+function caja(x, y, z, w, d, h, tok, o) {
+  o = o || {};
+  var lado = o.lado || tok, tapa = o.tapa || tok;
+  var top = [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)];
+  var L = [P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)];
+  var R = [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)];
+  return poly(L, lado) + sombra(L, 0.10) + poly(R, lado) + sombra(R, 0.22) + poly(top, tapa);
+}
+function tapaR(x, y, w, d, z, tok) { return poly([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)], tok); }
+function cY(x1, x2, y, z1, z2, tok, sh) { var a = [P(x1, y, z1), P(x2, y, z1), P(x2, y, z2), P(x1, y, z2)]; return poly(a, tok) + (sh === false ? '' : sombra(a, 0.10)); }
+function segCara(x, w, y, z1, z2, toks, n) {
+  var s = '', i, sw = w / n;
+  for (i = 0; i < n; i++) s += cY(x + i * sw, x + (i + 1) * sw, y, z1, z2, toks[i % toks.length]);
+  return s;
+}
+function franjasTapa(x, y, w, d, z, toks, n) {
+  var s = '', i, sw = w / n;
+  for (i = 0; i < n; i++) s += tapaR(x + i * sw, y, sw, d, z, toks[i % toks.length]);
+  return s;
+}
+function cilindro(x, y, z, r, h, tok) {
+  var b = P(x, y, z), bx = b[0], by = b[1], rx = 1.2247 * r * U, ry = 0.7071 * r * U, H = h * U, i, s;
+  s = '<path d="M' + (bx - rx) + ',' + by + ' L' + (bx - rx) + ',' + (by - H) + ' L' + (bx + rx) + ',' + (by - H) + ' L' + (bx + rx) + ',' + by + ' A' + rx + ',' + ry + ' 0 0 1 ' + (bx - rx) + ',' + by + ' Z" style="fill:var(--' + tok + ')"/>';
+  s += '<path d="M' + bx + ',' + (by + ry) + ' A' + rx + ',' + ry + ' 0 0 0 ' + (bx + rx) + ',' + by + ' L' + (bx + rx) + ',' + (by - H) + ' L' + bx + ',' + (by - H) + ' Z" fill="black" opacity="0.2"/>';
+  for (i = 1; i < 3; i++) {
+    var yy = by - H * i / 3;
+    s += '<path d="M' + (bx - rx) + ',' + yy + ' A' + rx + ',' + ry + ' 0 0 0 ' + (bx + rx) + ',' + yy + '" fill="none" style="stroke:var(--sobre-barra)" stroke-opacity=".45" stroke-width="2"/>';
+  }
+  s += '<ellipse cx="' + bx + '" cy="' + (by - H) + '" rx="' + rx + '" ry="' + ry + '" style="fill:var(--' + tok + ')"/>';
+  s += '<ellipse cx="' + bx + '" cy="' + (by - H) + '" rx="' + rx + '" ry="' + ry + '" fill="white" opacity=".18"/>';
+  return s;
+}
+
+/* figuras: origen en los pies */
+function sprite(t) { return '<g transform="scale(1.4)">' + sprite0(t) + '</g>'; }
+function sprite0(t) {
+  var sent = t === 'admin', H = sent ? 30 : 44;
+  var ropa = { relevador: 'ropa-relevador', comerciante: 'ropa-comerciante', admin: 'ropa-admin' }[t];
+  var s = '<ellipse cx="0" cy="2" rx="17" ry="6" fill="black" opacity=".22"/>';
+  s += '<rect x="-13" y="' + (-H) + '" width="26" height="' + H + '" rx="13" style="fill:var(--' + ropa + ')"/>';
+  s += '<path d="M0,' + (-H) + ' A13,13 0 0 1 13,' + (-H + 13) + ' V-13 A13,13 0 0 1 0,0 Z" fill="black" opacity=".14"/>';
+  if (t === 'relevador') {
+    s += '<rect x="-13" y="-36" width="26" height="28" rx="6" style="fill:var(--accion)"/>';
+    s += '<rect x="-13" y="-26" width="26" height="3" style="fill:var(--sobre-accion)" opacity=".75"/>';
+    s += '<path d="M10,-38 L16,-24" fill="none" stroke-width="8" stroke-linecap="round" style="stroke:var(--ropa-relevador)"/>';
+    s += '<g transform="translate(18,-30) rotate(-14)"><rect x="-7" y="-11" width="14" height="22" rx="3" style="fill:var(--barra)"/><rect x="-5" y="-9" width="10" height="15" rx="1.5" style="fill:var(--navegar)"/></g>';
+    s += '<circle cx="16" cy="-21" r="4.5" style="fill:var(--piel)"/>';
+  }
+  if (t === 'comerciante') {
+    s += '<rect x="-10" y="-32" width="20" height="30" rx="6" style="fill:var(--delantal)"/>';
+    s += '<rect x="-10" y="-32" width="20" height="30" rx="6" fill="black" opacity=".05"/>';
+  }
+  var hy = -H - 9;
+  s += '<circle cx="0" cy="' + hy + '" r="12" style="fill:var(--piel)"/>';
+  if (t === 'admin') s += '<circle cx="0" cy="' + hy + '" r="12" style="fill:var(--pelo)"/>';
+  else s += '<path d="M-12,' + hy + ' A12,12 0 0 1 12,' + hy + ' Z" style="fill:var(--pelo)"/>';
+  if (t === 'comerciante') s += '<circle cx="0" cy="' + (hy - 13) + '" r="5" style="fill:var(--pelo)"/>';
+  if (t !== 'admin') s += '<circle cx="-4" cy="' + (hy + 2) + '" r="1.6" style="fill:var(--pelo)"/><circle cx="4" cy="' + (hy + 2) + '" r="1.6" style="fill:var(--pelo)"/>';
+  return s;
+}
+function figura(t, x, y, z) { var p = P(x, y, z); return '<g transform="translate(' + r1(p[0]) + ' ' + r1(p[1]) + ')">' + sprite(t) + '</g>'; }
+
+/* rótulos y burbujas */
+function pildora(id, cx, cy, txt) {
+  return '<g class="pil fit" id="lab-' + id + '" data-pad="20" transform="translate(' + r1(cx) + ',' + r1(cy) + ')">' +
+    '<rect class="pil-fondo fit-rect" x="-60" y="-23" width="120" height="46" rx="23"/>' +
+    '<text class="pil-txt fit-txt" text-anchor="middle" dy=".35em">' + txt + '</text></g>';
+}
+function burbuja(a, html, cls, extra) {
+  var p = P(a[0], a[1], a[2]);
+  return '<g class="bur fit" data-pad="18" transform="translate(' + r1(p[0]) + ',' + r1(p[1]) + ')"><g class="bur-in">' +
+    '<rect class="bur-fondo fit-rect" x="-90" y="-60" width="180" height="46" rx="23"/>' +
+    '<path class="bur-fondo" d="M-11,-15 L11,-15 L0,0 Z"/>' +
+    '<text class="bur-txt fit-txt ' + (cls || '') + '" text-anchor="middle" y="-37" dy=".35em">' + html + '</text></g></g>';
+}
+function ajustar(raiz) {
+  var gs = raiz.querySelectorAll('.fit'), i;
+  for (i = 0; i < gs.length; i++) {
+    var g = gs[i], t = g.querySelector('.fit-txt'), r = g.querySelector('.fit-rect');
+    try {
+      var b = t.getBBox(), pad = parseFloat(g.getAttribute('data-pad')) || 18;
+      r.setAttribute('x', r1(b.x - pad)); r.setAttribute('width', r1(b.width + pad * 2));
+    } catch (e) { /* sin medición */ }
+  }
+}
+
+/* ============ Escena ============ */
+var VB = { x: -440, y: -215, w: 1700, h: 960 };
+var ZONAS = {
+  verd: { x: 0, w: 8, d: 8, piso: 'piso-local' },
+  alm: { x: 8, w: 7, d: 8, piso: 'piso-alm' },
+  sup: { x: 15, w: 11, d: 8, piso: 'piso-super' },
+  sin: { x: 26, w: 5, d: 6, piso: 'piso-local' },
+  back: { x: 10, y: -13, w: 14, d: 8.5, piso: 'vereda' },
+  admin: { x: 25, y: -13, w: 8, d: 8.5, piso: 'piso-oficina' }
+};
+var ZB = .12; /* altura de piso */
+function it(k, s) { return { k: k, s: s }; }
+function B(x, y, z, w, d, h, tok, o, extra) { return it(x + w / 2 + y + d / 2, caja(x, y, z, w, d, h, tok, o) + (extra || '')); }
+function muros(x, y, w, d) { return [it(-1000 + x, caja(x, y, ZB, w, 0.3, 1.7, 'pared')), it(-999 + x, caja(x, y + 0.3, ZB, 0.3, d - 0.3, 1.7, 'pared'))]; }
+function grupo(id, items) {
+  items.sort(function (a, b) { return a.k - b.k; });
+  return '<g id="g-' + id + '">' + items.map(function (i) { return i.s; }).join('') + '</g>';
+}
+function suelo(id, z) {
+  var y = z.y || 0;
+  var a = [P(z.x, y, ZB), P(z.x + z.w, y, ZB), P(z.x + z.w, y + z.d, ZB), P(z.x, y + z.d, ZB)];
+  return caja(z.x, y, 0, z.w, z.d, ZB, z.piso) + '<polygon id="zl-' + id + '" class="zl' + (id === 'sin' ? ' disc' : '') + '" points="' + pts(a) + '"/>';
+}
+function cajonProd(x, y, w, d, tipo) {
+  var z = ZB, h = 0.7, s = caja(x, y, z, w, d, h, 'cajon'), i, n, c;
+  var tok = { tomate: 'tomate', banana: 'banana', lechuga: 'verdura', papa: 'papa', zapallo: 'zapallo' }[tipo];
+  s += tapaR(x + 0.1, y + 0.1, w - 0.2, d - 0.2, z + h + 0.01, tok);
+  n = 6;
+  for (i = 0; i < n; i++) {
+    var u = (i % 3 + 0.5) / 3, v = (Math.floor(i / 3) + 0.5) / 2;
+    c = P(x + 0.2 + u * (w - 0.4), y + 0.2 + v * (d - 0.4), z + h + 0.1);
+    if (tipo === 'tomate') s += '<circle cx="' + r1(c[0]) + '" cy="' + r1(c[1]) + '" r="7" style="fill:var(--tomate)"/><circle cx="' + r1(c[0] - 2) + '" cy="' + r1(c[1] - 2.5) + '" r="2" fill="white" opacity=".4"/>';
+    if (tipo === 'banana') s += '<ellipse cx="' + r1(c[0]) + '" cy="' + r1(c[1]) + '" rx="13" ry="4.5" transform="rotate(-24 ' + r1(c[0]) + ' ' + r1(c[1]) + ')" style="fill:var(--banana)"/><ellipse cx="' + r1(c[0]) + '" cy="' + r1(c[1] + 1.5) + '" rx="11" ry="2" transform="rotate(-24 ' + r1(c[0]) + ' ' + r1(c[1]) + ')" fill="black" opacity=".12"/>';
+    if (tipo === 'lechuga') s += '<circle cx="' + r1(c[0]) + '" cy="' + r1(c[1] - 3) + '" r="11" style="fill:var(--verdura)"/><circle cx="' + r1(c[0] - 2) + '" cy="' + r1(c[1] - 5) + '" r="6" fill="white" opacity=".25"/>';
+    if (tipo === 'papa') s += '<ellipse cx="' + r1(c[0]) + '" cy="' + r1(c[1]) + '" rx="8" ry="6" style="fill:var(--papa)"/><ellipse cx="' + r1(c[0] + 2) + '" cy="' + r1(c[1] + 2) + '" rx="5" ry="3" fill="black" opacity=".12"/>';
+    if (tipo === 'zapallo') s += '<circle cx="' + r1(c[0]) + '" cy="' + r1(c[1] - 2) + '" r="10" style="fill:var(--zapallo)"/><path d="M' + r1(c[0]) + ',' + r1(c[1] - 12) + ' V' + r1(c[1] + 6) + '" stroke="black" stroke-opacity=".18" stroke-width="2" fill="none"/>';
+  }
+  return it(x + w / 2 + y + d / 2, s);
+}
+
+function construir() {
+  var s = '', i, items;
+  /* base */
+  s += caja(-2, -14, -0.3, 36, 28, 0.3, 'suelo');
+  s += caja(-2, 10.2, -0.3, 36, 3.8, 0.3, 'calle');
+  var l1 = P(-2, 12.1, 0), l2 = P(34, 12.1, 0);
+  s += '<line x1="' + l1[0] + '" y1="' + l1[1] + '" x2="' + l2[0] + '" y2="' + l2[1] + '" stroke-width="3.5" stroke-dasharray="26 18" style="stroke:var(--raya-calle)"/>';
+  s += caja(-2, 8, 0, 36, 2.2, ZB, 'vereda');
+
+  /* backend */
+  items = [];
+  items.push(it(-1000, ''));
+  var zb = ZONAS.back;
+  var bk = caja(16, -12, ZB, 6, 5, 3.6, 'servidor'), j;
+  for (j = 0; j < 4; j++) {
+    bk += cY(16.5, 21.5, -7, 0.55 + j * 0.8, 0.95 + j * 0.8, 'pantalla');
+    bk += (function () { var p = P(21.0, -7, 0.75 + j * 0.8); return '<circle cx="' + r1(p[0]) + '" cy="' + r1(p[1]) + '" r="3" style="fill:var(--firme-texto)"/>'; })();
+  }
+  items.push(it(16 + 3 - 12 + 2.5, bk));
+  items.push(it(11.5 - 8.6, cilindro(12.6, -8.6, ZB, 1.4, 2.8, 'db')));
+  s += suelo('back', zb) + grupo('back', items);
+
+  /* administración */
+  items = muros(25, -13, 8, 8.5);
+  items.push(B(27, -10, ZB, 4.6, 1.2, 0.9, 'mueble', { tapa: 'mueble-tapa' }));
+  items.push(B(29.2, -9.9, ZB + 0.9, 1.9, 0.18, 1.05, 'barra', null, cY(29.35, 30.95, -9.72, ZB + 1.05, ZB + 1.85, 'pantalla') +
+    segCara(29.4, 1.5, -9.72, ZB + 1.08, ZB + 1.2, ['linea'], 1)));
+  items.push(B(27.9, -8.4, ZB, 1.0, 1.0, 0.55, 'ropa-admin'));
+  var fa = P(28.4, -7.9, ZB + 0.55);
+  items.push(it(28.4 - 7.9 + 0.2, '<g transform="translate(' + r1(fa[0]) + ' ' + r1(fa[1]) + ')">' + sprite('admin') + '</g>'));
+  items.push(B(27.9, -7.4, ZB + 0.55, 1.0, 0.2, 0.8, 'ropa-admin'));
+  items.push(B(31.8, -12.4, ZB, 0.9, 0.9, 1.1, 'verdura', { lado: 'mueble' }));
+  s += suelo('admin', ZONAS.admin) + grupo('admin', items);
+
+  /* verdulería */
+  items = muros(0, 0, 8, 8);
+  var aw = '', k, ax;
+  for (k = 0; k < 8; k++) {
+    ax = 0.3 + k * 0.96;
+    aw += poly([P(ax, 0.3, 1.95), P(ax + 0.96, 0.3, 1.95), P(ax + 0.96, 1.5, 1.7), P(ax, 1.5, 1.7)], k % 2 ? 'superficie' : 'toldo');
+    aw += poly([P(ax, 1.5, 1.7), P(ax + 0.96, 1.5, 1.7), P(ax + 0.96, 1.5, 1.45), P(ax, 1.5, 1.45)], k % 2 ? 'superficie' : 'toldo') + sombra([P(ax, 1.5, 1.7), P(ax + 0.96, 1.5, 1.7), P(ax + 0.96, 1.5, 1.45), P(ax, 1.5, 1.45)], 0.15);
+  }
+  items.push(it(-900, aw));
+  items.push(cajonProd(0.8, 0.7, 2.2, 1.5, 'tomate'));
+  items.push(cajonProd(3.3, 0.7, 2.2, 1.5, 'banana'));
+  items.push(cajonProd(5.8, 0.7, 2.0, 1.5, 'lechuga'));
+  items.push(cajonProd(1.2, 3.2, 2.2, 1.5, 'papa'));
+  items.push(cajonProd(3.8, 3.2, 2.2, 1.5, 'zapallo'));
+  items.push(B(6.3, 3.4, ZB, 1.5, 2.6, 1.0, 'mueble', { tapa: 'mueble-tapa' }, ''));
+  items.push(B(6.7, 3.9, ZB + 1.0, 0.6, 0.5, 0.35, 'barra'));
+  s += suelo('verd', ZONAS.verd) + grupo('verd', items);
+
+  /* almacén */
+  items = muros(8, 0, 7, 8);
+  items.push(B(9, 0.45, ZB, 5.6, 0.7, 2.0, 'mueble', { tapa: 'mueble-tapa' },
+    segCara(9.1, 5.4, 1.15, ZB + 1.35, ZB + 1.8, ['prod1', 'prod3', 'prod2', 'banana'], 14) +
+    segCara(9.1, 5.4, 1.15, ZB + 0.7, ZB + 1.15, ['prod2', 'prod1', 'verdura', 'prod3'], 12) +
+    segCara(9.1, 5.4, 1.15, ZB + 0.1, ZB + 0.55, ['prod3', 'prod2', 'prod1'], 10)));
+  items.push(B(10, 2.9, ZB, 4, 1.1, 1.0, 'mueble', { tapa: 'mueble-tapa' }));
+  var fc = P(12, 2.0, ZB);
+  items.push(it(12 + 2.0 + 0.2, '<g transform="translate(' + r1(fc[0]) + ' ' + r1(fc[1]) + ')">' + sprite('comerciante') + '</g>'));
+  items.push(B(13.6, 5.6, ZB, 1.2, 1.2, 0.8, 'cajon'));
+  items.push(B(12.4, 5.9, ZB, 1.0, 1.0, 0.6, 'cajon'));
+  s += suelo('alm', ZONAS.alm) + grupo('alm', items);
+
+  /* supermercado */
+  items = muros(15, 0, 11, 8);
+  for (i = 0; i < 3; i++) {
+    var gy = 2.0 + i * 2.2;
+    items.push(B(16.8, gy, ZB, 6.4, 0.8, 1.0, 'mueble', null,
+      franjasTapa(16.9, gy + 0.1, 6.2, 0.6, ZB + 1.01, ['prod1', 'prod3', 'prod2', 'verdura', 'prod1', 'prod2', 'banana'], 14) +
+      segCara(16.9, 6.2, gy + 0.8, ZB + 0.25, ZB + 0.75, ['prod2', 'prod1', 'prod3', 'verdura'], 12)));
+  }
+  items.push(B(23.4, 0.5, ZB, 2.2, 1.2, 1.9, 'vidrio', { tapa: 'servidor' },
+    segCara(23.5, 2.0, 1.7, ZB + 0.2, ZB + 1.7, ['prod2', 'prod1', 'prod3'], 6)));
+  items.push(B(23.4, 5.4, ZB, 1.6, 2.2, 1.0, 'mueble', { tapa: 'mueble-tapa' }));
+  s += suelo('sup', ZONAS.sup) + grupo('sup', items);
+
+  /* sin registrar */
+  items = muros(26, 0, 5, 6);
+  items.push(B(27.4, 2.2, ZB, 2.2, 1.2, 0.9, 'mueble', { tapa: 'mueble-tapa' }));
+  items.push(B(27, 0.6, ZB, 1.2, 1.2, 0.9, 'cajon'));
+  items.push(B(29.2, 0.6, ZB, 1.2, 1.2, 0.6, 'cajon'));
+  s += suelo('sin', ZONAS.sin) + grupo('sin', items);
+
+  /* cartel de oferta en la vereda */
+  s += caja(6.2, 8.8, ZB, 1.8, 0.16, 1.2, 'toldo') + cY(6.4, 7.8, 8.96, ZB + 0.8, ZB + 1.0, 'barra') + cY(6.4, 7.4, 8.96, ZB + 0.45, ZB + 0.6, 'barra');
+
+  /* rótulos de zona */
+  var labs = [['verd', 'Verdulería', 4, 9.9, 0.12], ['alm', 'Almacén', 11.5, 9.9, 0.12], ['sup', 'Supermercado', 20.5, 9.9, 0.12],
+    ['sin', 'Sin registrar', 28.5, 9.9, 0.12], ['back', 'Backend', 19, -9.5, 4.9], ['admin', 'Administración', 29, -13, 2.8]];
+  s += '<g id="capaLab">' + labs.map(function (l) { var p = P(l[2], l[3], l[4]); return pildora(l[0], p[0], p[1], l[1]); }).join('') + '</g>';
+  s += '<g id="capaRel"><g id="relevador" style="transform:translate(0px,0px)">' + sprite('relevador') + '</g></g>';
+  s += '<g id="capaFx"></g>';
+  return s;
+}
+
+/* ============ Datos de los pasos ============ */
+var L = {
+  tomate: { n: 'Tomate redondo', p: 2900, u: 'kg', o: 'Jujuy' },
+  papa: { n: 'Papa negra', p: 1100, u: 'kg', o: 'Tucumán' },
+  lechuga: { n: 'Lechuga criolla', p: 1800, u: 'unidad', o: 'Jujuy' },
+  banana: { n: 'Banana', p: 2400, u: 'kg', o: 'Bolivia', nuevo: true },
+  zapallo: { n: 'Zapallo anco', p: 900, u: 'kg', o: 'Salta' }
+};
+function ln(ks, e, mas) { return ks.map(function (k) { return { k: k, e: e || 'guardada', mas: mas ? mas.indexOf(k) >= 0 : false }; }); }
+var TODAS = ['tomate', 'papa', 'lechuga', 'banana', 'zapallo'];
+var A = {
+  relev: [4, 6.3, 3.7], tomate: [1.9, 1.5, 1.4], banana: [4.4, 1.5, 1.4], lechuga: [6.8, 1.5, 1.6], papa: [2.3, 4.2, 1.3],
+  pin: [4, 4.2, 2.5], back: [22.4, -7.5, 2.3], com: [12, 2.0, 3.6]
+};
+var POS_FUERA = [-0.8, 8.7], POS_VERD = [4, 6.3];
+var RELEV_K = 'relev';
+var RUTA_V = 'Relevador → Verdulería';
+
+var S = [
+  { ruta: 'Inicio', titulo: 'Las etapas del relevamiento', texto: 'Seguí el camino de un relevamiento: desde que el relevador llega al comercio hasta que el administrador analiza los datos.', estado: null,
+    foco: [14, 0, 1], pos: POS_FUERA, zona: null, burbujas: [], efectos: [],
+    panel: { titulo: 'Pantalla de cada actor', vacio: 'Acá se ve lo que tiene en su pantalla quien participa de cada paso.' } },
+  { ruta: RUTA_V, titulo: 'Llega al comercio', texto: 'Toca «Nuevo relevamiento» y la pantalla se abre enseguida, sin esperar al GPS. Todavía no se guarda nada.', estado: null,
+    foco: [4, 4, 1], pos: POS_VERD, zona: 'verd', burbujas: [], efectos: [],
+    panel: { titulo: 'En el celular del relevador', cab: 'Nuevo relevamiento', vacio: 'Elegí el comercio para empezar' } },
+  { ruta: RUTA_V, titulo: 'Elige el comercio', texto: 'Lo busca en el registro con autocompletar. Si el comercio no está, releva igual: indica el rubro y si es minorista o mayorista, y sigue.', estado: null,
+    foco: [4, 4, 1], pos: POS_VERD, zona: 'verd', burbujas: [{ a: A.relev, t: 'Comercio elegido' }], efectos: [],
+    panel: { titulo: 'En el celular del relevador', cab: 'Nuevo relevamiento', comercio: 'Verdulería San Martín · minorista', vacio: 'Todavía sin guardar' } },
+  { ruta: RUTA_V, titulo: 'Carga los precios en ciclo', texto: 'Al entrar a la carga se crea el borrador, con el comercio ya elegido. Después, producto, precio, unidad y origen: cada línea se guarda apenas la confirma.', estado: null, dur: 10000,
+    foco: [4, 3, 1], pos: POS_VERD, zona: 'verd', burbujas: [], efectos: [],
+    panel: { titulo: 'En el celular del relevador', cab: 'Nuevo relevamiento', comercio: 'Verdulería San Martín · minorista', vacio: 'Todavía sin guardar' },
+    fases: [
+      { t: 400, estado: 'borrador', burbujas: [{ a: A.relev, t: 'Borrador creado <tspan class="ok">✓</tspan>' }], panel: { pill: 'borrador', vacio: 'Sin líneas todavía' } },
+      { t: 1900, burbujas: [{ a: A.tomate, t: 'Línea guardada <tspan class="ok">✓</tspan>' }], panel: { lineas: ln(['tomate'], 'guardada', ['tomate']), vacio: null } },
+      { t: 2800, burbujas: [{ a: A.papa, t: 'Línea guardada <tspan class="ok">✓</tspan>' }], panel: { lineas: ln(['tomate', 'papa'], 'guardada', ['papa']), vacio: null } },
+      { t: 3700, burbujas: [{ a: A.lechuga, t: 'Línea guardada <tspan class="ok">✓</tspan>' }], panel: { lineas: ln(['tomate', 'papa', 'lechuga'], 'guardada', ['lechuga']), vacio: null } }
+    ] },
+  { ruta: RUTA_V, titulo: 'Crea un origen sin salir de la carga', texto: 'La banana viene de Bolivia y ese origen no estaba en el catálogo. Lo crea desde el mismo selector y la línea se guarda.', estado: 'borrador',
+    foco: [4, 3, 1], pos: POS_VERD, zona: 'verd', burbujas: [{ a: A.banana, t: 'Origen nuevo: Bolivia <tspan class="ok">✓</tspan>' }], efectos: [],
+    panel: { titulo: 'En el celular del relevador', cab: 'Nuevo relevamiento', pill: 'borrador', comercio: 'Verdulería San Martín · minorista', lineas: ln(['tomate', 'papa', 'lechuga', 'banana'], 'guardada', ['banana']) } },
+  { ruta: RUTA_V, titulo: 'Se corta la señal', texto: 'Lo cargado queda pendiente de envío y se reintenta solo. Cuando vuelve la conexión, se confirma sin duplicarse.', estado: 'borrador', dur: 9000,
+    foco: [4, 5, 1], pos: POS_VERD, zona: 'verd',
+    burbujas: [{ a: [4, 6.3, 5.4], t: 'Sin conexión, reintentando' }], efectos: ['sinSenal'],
+    panel: { titulo: 'En el celular del relevador', cab: 'Nuevo relevamiento', pill: 'borrador', aviso: 'Sin conexión · reintentando', lineas: ln(TODAS, 'guardada').map(function (l) { if (l.k === 'zapallo') { l.e = 'pendiente'; l.mas = true; } return l; }) },
+    fases: [
+      { t: 3000, burbujas: [{ a: A.relev, t: 'Reenviada sin duplicar <tspan class="ok">✓</tspan>' }], efectos: [], panel: { aviso: null, lineas: ln(TODAS, 'guardada', ['zapallo']) } }
+    ] },
+  { ruta: RUTA_V, titulo: 'Captura la ubicación', texto: 'Con un toque explícito, estando en el comercio. Si la precisión es baja, avisa y deja recalcular, pero no bloquea.', estado: 'borrador',
+    foco: [4, 4, 1], pos: POS_VERD, zona: 'verd', burbujas: [{ a: A.pin, t: 'Ubicación capturada <tspan class="ok">✓</tspan>' }], efectos: ['pin'],
+    panel: { titulo: 'En el celular del relevador', cab: 'Nuevo relevamiento', pill: 'borrador', lineas: ln(TODAS, 'guardada'), ubic: '−24,1858 · −65,2995  ±8 m' } },
+  { ruta: RUTA_V, titulo: 'Finaliza y revisa qué falta', texto: 'Antes de cerrar, el sistema controla lo obligatorio. Si falta algo, lo lista con acceso directo y no ofrece salida hasta completarlo.', estado: 'borrador',
+    foco: [4, 4, 1], pos: POS_VERD, zona: 'verd', burbujas: [], efectos: [],
+    panel: { titulo: 'En el celular del relevador', cab: 'Finalizar relevamiento', pill: 'borrador', checks: ['Comercio elegido', '5 líneas de precio', 'Ubicación capturada'], boton: 'Cerrar relevamiento' } },
+  { ruta: 'Relevador → Backend', titulo: 'Cierra el relevamiento', texto: 'Los precios quedan firmes y viajan a la base del proyecto. Un relevamiento cerrado ya no se edita.', estado: 'cerrado',
+    foco: [12, -3, 1], pos: POS_VERD, zona: 'back', burbujas: [{ a: A.back, t: 'Relevamiento cerrado <tspan class="ok">✓</tspan>' }], efectos: ['paqRB'],
+    panel: { titulo: 'En el celular del relevador', cab: 'Relevamiento', pill: 'cerrado', comercio: 'Verdulería San Martín · minorista', lineas: ln(TODAS, 'guardada'), solo: 'Solo lectura' } },
+  { ruta: 'Comerciante → Almacén', titulo: 'El comerciante auto-releva su comercio', texto: 'Usa la misma carga, con menos pasos: su comercio ya está elegido y no necesita GPS.', estado: 'borrador',
+    foco: [11.5, 3, 1], pos: POS_FUERA, zona: 'alm', burbujas: [{ a: A.com, t: 'Línea guardada <tspan class="ok">✓</tspan>' }], efectos: [],
+    panel: { titulo: 'En el celular del comerciante', cab: 'Auto-relevamiento', pill: 'borrador', comercio: 'Almacén La Esquina · auto-relevamiento', lineas: [{ k: 'tomate', e: 'guardada', alm: 3200 }, { k: 'papa', e: 'guardada', alm: 1300 }] } },
+  { ruta: 'Backend → Administración', titulo: 'Todo queda en una base propia', texto: 'Los relevamientos llegan estructurados y geolocalizados. El administrador mantiene los catálogos, los usuarios y el registro de comercios.', estado: null,
+    foco: [24, -8, 1], pos: POS_FUERA, zona: 'admin', burbujas: [], efectos: ['paqBA'],
+    panel: { titulo: 'En la pantalla del administrador', cab: 'Relevamientos', lista: [['Verdulería San Martín', '5 líneas'], ['Almacén La Esquina', '2 líneas'], ['Supermercado Norte', '38 líneas']] } },
+  { ruta: 'Administración', titulo: 'Analiza cómo varía el precio', texto: 'Compara un producto entre comercios, zonas y fechas, y exporta los datos para trabajarlos afuera. Es la última etapa del proyecto.', estado: null,
+    foco: [16, 0, 1], pos: POS_FUERA, zona: 'admin', burbujas: [], efectos: ['precios', 'monitor'],
+    panel: { titulo: 'En la pantalla del administrador', cab: 'Comparar precios', grafico: true } }
+];
+
+/* ============ Estado y render ============ */
+var $ = function (id) { return document.getElementById(id); };
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var svg = $('escena'), paso = 0, play = false, timers = [], tAuto = null, vista = null, base = null;
+var ZOOMS = [0.75, 1, 1.25, 1.5, 1.75, 2], zi = 1, vb = { x: VB.x, y: VB.y, w: VB.w, h: VB.h }, raf = 0;
+
+function fmt(n) { return '$ ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+function chip(tipo, txt, mini) { return '<span class="chip chip-' + tipo + (mini ? ' chip-mini' : '') + '">' + txt + '</span>'; }
+
+function htmlLinea(l) {
+  var d = L[l.k], precio = l.alm || d.p, meta = d.u + ' · ' + d.o;
+  return '<div class="linea"><div class="izq"><b>' + (l.mas ? '+ ' : '') + d.n + '</b><span class="meta">' + meta + '</span>' + (d.nuevo ? '<span class="marca">origen nuevo</span>' : '') + '</div>' +
+    '<div class="der"><span class="precio">' + fmt(precio) + '</span>' + chip(l.e === 'pendiente' ? 'pendiente' : 'guardada', l.e, true) + '</div></div>';
+}
+
+function htmlGrafico() {
+  var datos = [['Verdulería San Martín', 2900], ['Almacén La Esquina', 3200], ['Supermercado Norte', 3450]];
+  var W = 280, x0 = 4, pw = 200, max = 4000, h = '', i, t;
+  h += '<svg class="graf" viewBox="0 0 ' + W + ' 186" width="100%" role="img" aria-label="Precio del tomate redondo por kilo: Verdulería San Martín 2.900, Almacén La Esquina 3.200, Supermercado Norte 3.450 pesos">';
+  for (t = 0; t <= 4000; t += 1000) {
+    var gx = x0 + pw * t / max;
+    h += '<line class="grilla" x1="' + gx + '" y1="6" x2="' + gx + '" y2="152"/>';
+    h += '<text class="ej" x="' + gx + '" y="170" text-anchor="' + (t === 0 ? 'start' : 'middle') + '">' + (t === 0 ? '0' : String(t).replace(/(\d)(\d{3})/, '$1.$2')) + '</text>';
+  }
+  for (i = 0; i < 3; i++) {
+    var y = 8 + i * 48, bw = pw * datos[i][1] / max;
+    h += '<text class="nom" x="' + x0 + '" y="' + (y + 12) + '">' + datos[i][0] + '</text>';
+    h += '<rect class="barra-g" x="' + x0 + '" y="' + (y + 18) + '" width="' + bw + '" height="22" rx="3"/>';
+    h += '<text x="' + (x0 + bw + 6) + '" y="' + (y + 34) + '">' + String(datos[i][1]).replace(/(\d)(\d{3})/, '$1.$2') + '</text>';
+  }
+  return h + '</svg>';
+}
+
+function renderPanel(p) {
+  var h = '<p class="panel-tit rot">' + p.titulo + '</p><div class="pantalla">';
+  if (p.cab) h += '<div class="pantalla-barra"><b>' + p.cab + '</b>' + (p.pill ? chip(p.pill, p.pill) : '') + '</div>';
+  h += '<div class="pantalla-cuerpo">';
+  if (p.comercio) h += '<div class="campo"><span class="rot">Comercio</span><b>' + p.comercio + '</b></div>';
+  if (p.aviso) h += '<div class="aviso suspenso">' + p.aviso + '</div>';
+  if (p.lineas && p.lineas.length) h += '<div>' + p.lineas.map(htmlLinea).join('') + '</div>';
+  else if (p.vacio) h += '<div class="vacio">' + p.vacio + '</div>';
+  if (p.ubic) h += '<div class="campo"><span class="rot">Ubicación</span><b class="num">' + p.ubic.replace(/  /g, ' · ') + '</b></div>';
+  if (p.checks) h += '<ul class="checks">' + p.checks.map(function (c) { return '<li><span class="tilde" aria-hidden="true">✓</span>' + c + '</li>'; }).join('') + '</ul>';
+  if (p.boton) h += '<div class="boton-deco" aria-hidden="true">' + p.boton + '</div>';
+  if (p.solo) h += '<div class="aviso suspenso">' + p.solo + '</div>';
+  if (p.lista) h += '<div>' + p.lista.map(function (r) { return '<div class="lista-rel"><div><b>' + r[0] + '</b><span class="meta">' + r[1] + '</span></div>' + chip('cerrado', 'cerrado', true) + '</div>'; }).join('') + '</div>';
+  if (p.grafico) {
+    h += '<div class="campo"><span class="rot">Tomate redondo · precio por kg</span></div>' + htmlGrafico() +
+      '<div class="chico num">Diciembre de 2026 · 3 comercios</div><div class="aviso suspenso">Fuera del cálculo: 1 relevamiento sin ubicación</div>';
+  }
+  return h + '</div></div>';
+}
+
+function iconoSenal(p) {
+  return '<g transform="translate(' + r1(p[0]) + ',' + r1(p[1]) + ')"><circle r="30" style="fill:var(--superficie);stroke:var(--linea)" stroke-width="2"/>' +
+    '<g transform="translate(0,2) scale(.9)" fill="none" stroke-width="4.5" stroke-linecap="round" style="stroke:var(--texto)"><path d="M-17,-7 A24,24 0 0 1 17,-7"/><path d="M-11.3,-1.3 A16,16 0 0 1 11.3,-1.3"/><path d="M-5.7,4.3 A8,8 0 0 1 5.7,4.3"/></g>' +
+    '<circle cx="0" cy="13" r="3.4" style="fill:var(--texto)"/><line x1="-22" y1="-22" x2="22" y2="22" stroke-width="6" stroke-linecap="round" style="stroke:var(--descartado-texto)"/></g>';
+}
+function iconoPin(p) {
+  return '<g transform="translate(' + r1(p[0]) + ',' + r1(p[1]) + ')"><ellipse class="anillo" rx="64" ry="36"/><ellipse rx="28" ry="15" fill="none" stroke-width="4" style="stroke:var(--accion)"/>' +
+    '<path d="M0,0 C-10,-14 -20,-26 -20,-40 a20,20 0 1 1 40,0 C20,-26 10,-14 0,0 Z" stroke-width="3" style="fill:var(--accion);stroke:var(--barra)"/><circle cx="0" cy="-40" r="7" style="fill:var(--barra)"/></g>';
+}
+function paquetes(a, b, cls) {
+  var pa = P(a[0], a[1], a[2]), pb = P(b[0], b[1], b[2]);
+  var cx = (pa[0] + pb[0]) / 2, cy = Math.min(pa[1], pb[1]) - 110;
+  var d = 'M' + r1(pa[0]) + ',' + r1(pa[1]) + ' Q' + r1(cx) + ',' + r1(cy) + ' ' + r1(pb[0]) + ',' + r1(pb[1]);
+  var s = '<path class="ruta-paq" d="' + d + '"/>', i, n = 5, dur = 2.5;
+  for (i = 0; i < n; i++) {
+    if (reduce) {
+      var t = (i + 0.5) / n, x = (1 - t) * (1 - t) * pa[0] + 2 * (1 - t) * t * cx + t * t * pb[0], y = (1 - t) * (1 - t) * pa[1] + 2 * (1 - t) * t * cy + t * t * pb[1];
+      s += '<rect class="paq" x="' + r1(x - 8) + '" y="' + r1(y - 8) + '" width="16" height="16" rx="2"/>';
+    } else {
+      s += '<g><animateMotion dur="' + dur + 's" begin="-' + (i * dur / n) + 's" repeatCount="indefinite" path="' + d + '"/><rect class="paq" x="-8" y="-8" width="16" height="16" rx="2"/></g>';
+    }
+  }
+  return s;
+}
+function barritasMonitor() {
+  var s = '', i, hs = [0.35, 0.6, 0.85], x;
+  for (i = 0; i < 3; i++) {
+    x = 29.55 + i * 0.5;
+    s += cY(x, x + 0.34, -9.71, ZB + 1.15, ZB + 1.15 + hs[i] * 0.65, 'accion', false);
+  }
+  return s;
+}
+
+function renderFx(v) {
+  var s = '', e = v.efectos || [];
+  if (e.indexOf('monitor') >= 0) s += barritasMonitor();
+  if (e.indexOf('pin') >= 0) s += iconoPin(P(4, 4.2, ZB));
+  if (e.indexOf('paqRB') >= 0) s += paquetes([4, 6.3, 1.6], [19, -8, 2.2], 'rb');
+  if (e.indexOf('paqBA') >= 0) s += paquetes([19, -8, 2.2], [30, -9.5, 2.0], 'ba');
+  if (e.indexOf('sinSenal') >= 0) s += iconoSenal(P(4, 6.3, 3.9));
+  if (e.indexOf('precios') >= 0) {
+    var tg = [[4, 'Tomate <tspan class="ok">$ 2.900/kg</tspan>'], [11.5, '<tspan class="ok">$ 3.200/kg</tspan>'], [20.5, '<tspan class="ok">$ 3.450/kg</tspan>']];
+    tg.forEach(function (t) { s += burbuja([t[0], 2.6, 2.4], t[1], 'mono'); });
+  }
+  (v.burbujas || []).forEach(function (b) { s += burbuja(b.a, b.t); });
+  $('capaFx').innerHTML = s;
+  ajustar($('capaFx'));
+}
+
+function foco(v) { var p = P(v.foco[0], v.foco[1], v.foco[2]); return p; }
+function objetivoVB() {
+  var z = ZOOMS[zi], w = VB.w / z, h = VB.h / z, cx = VB.x + VB.w / 2, cy = VB.y + VB.h / 2;
+  if (z > 1) {
+    var f = foco(S[paso]);
+    cx = Math.min(Math.max(f[0], VB.x + w / 2), VB.x + VB.w - w / 2);
+    cy = Math.min(Math.max(f[1], VB.y + h / 2), VB.y + VB.h - h / 2);
+  }
+  return { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
+}
+function aplicarVB() { svg.setAttribute('viewBox', r1(vb.x) + ' ' + r1(vb.y) + ' ' + r1(vb.w) + ' ' + r1(vb.h)); }
+function irVB(animar) {
+  var t = objetivoVB();
+  cancelAnimationFrame(raf);
+  if (!animar || reduce) { vb = t; aplicarVB(); return; }
+  var a = { x: vb.x, y: vb.y, w: vb.w, h: vb.h }, t0 = performance.now();
+  (function f(now) {
+    var k = Math.min(1, (now - t0) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    vb = { x: a.x + (t.x - a.x) * e, y: a.y + (t.y - a.y) * e, w: a.w + (t.w - a.w) * e, h: a.h + (t.h - a.h) * e };
+    aplicarVB();
+    if (k < 1) raf = requestAnimationFrame(f);
+  })(t0);
+}
+
+function posRelev(pos) {
+  var p = P(pos[0], pos[1], ZB);
+  $('relevador').style.transform = 'translate(' + r1(p[0]) + 'px,' + r1(p[1]) + 'px)';
+}
+
+function merge(b, f) {
+  var o = {}, k;
+  for (k in b) o[k] = b[k];
+  for (k in f) { if (k === 't') continue; if (k === 'panel') { o.panel = {}; var q; for (q in b.panel) o.panel[q] = b.panel[q]; for (q in f.panel) o.panel[q] = f.panel[q]; } else o[k] = f[k]; }
+  return o;
+}
+
+function render(animarVB) {
+  var v = vista, s0 = S[paso];
+  $('portada').hidden = paso !== 0;
+  $('t-ruta').textContent = s0.ruta;
+  $('t-titulo').textContent = paso === 0 ? s0.titulo : paso + '. ' + s0.titulo;
+  $('t-texto').textContent = s0.texto;
+  $('t-estado').innerHTML = v.estado ? 'Estado del relevamiento: ' + chip(v.estado, v.estado) : '';
+  $('panel').innerHTML = renderPanel(v.panel);
+  var ids = ['verd', 'alm', 'sup', 'sin', 'back', 'admin'];
+  ids.forEach(function (id) {
+    var on = v.zona === id;
+    $('lab-' + id).setAttribute('class', 'pil fit' + (on ? ' act' : ''));
+    $('zl-' + id).setAttribute('class', 'zl' + (id === 'sin' ? ' disc' : '') + (on ? ' act' : ''));
+  });
+  posRelev(v.pos);
+  renderFx(v);
+  irVB(animarVB);
+  var puntos = $('puntos').children, i;
+  for (i = 0; i < puntos.length; i++) {
+    var n = i + 1;
+    puntos[i].className = 'punto' + (n < paso ? ' hecho' : '') + (n === paso ? ' actual' : '');
+    if (n === paso) puntos[i].setAttribute('aria-current', 'step'); else puntos[i].removeAttribute('aria-current');
+  }
+  $('btn-anterior').disabled = paso === 0;
+  $('btn-siguiente').disabled = paso === 11;
+  $('btn-pausa').textContent = play ? 'Pausa' : 'Reproducir';
+  $('btn-zoom-menos').disabled = zi === 0;
+  $('btn-zoom-mas').disabled = zi === ZOOMS.length - 1;
+  $('zoom-valor').textContent = Math.round(ZOOMS[zi] * 100) + '%';
+}
+
+function limpiar() { timers.forEach(clearTimeout); timers = []; clearTimeout(tAuto); }
+function ir(n, animar) {
+  limpiar();
+  paso = Math.max(0, Math.min(11, n));
+  base = S[paso]; vista = merge(base, {});
+  if (paso === 11) play = false;
+  render(animar !== false);
+  (base.fases || []).forEach(function (f) {
+    timers.push(setTimeout(function () {
+      vista = merge(vista, f);
+      $('t-estado').innerHTML = vista.estado ? 'Estado del relevamiento: ' + chip(vista.estado, vista.estado) : '';
+      $('panel').innerHTML = renderPanel(vista.panel);
+      renderFx(vista);
+    }, f.t));
+  });
+  programar();
+}
+function programar() {
+  clearTimeout(tAuto);
+  if (play && paso > 0 && paso < 11) tAuto = setTimeout(function () { ir(paso + 1); }, base.dur || 7000);
+}
+function alternar() {
+  if (paso === 11 && !play) { play = true; ir(1); return; }
+  if (paso === 0 && !play) { play = true; ir(1); return; }
+  play = !play; $('btn-pausa').textContent = play ? 'Pausa' : 'Reproducir'; programar();
+}
+function zoomar(d) {
+  zi = Math.max(0, Math.min(ZOOMS.length - 1, zi + d));
+  $('zoom-valor').textContent = Math.round(ZOOMS[zi] * 100) + '%';
+  $('btn-zoom-menos').disabled = zi === 0; $('btn-zoom-mas').disabled = zi === ZOOMS.length - 1;
+  irVB(true);
+}
+function pantallaCompleta() {
+  try {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    var p = $('app').requestFullscreen && $('app').requestFullscreen();
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) { /* sin efecto */ }
+}
+
+/* ============ Arranque ============ */
+function iniciar() {
+  svg.innerHTML = construir();
+  var pu = '', i;
+  for (i = 1; i <= 11; i++) pu += '<button class="punto" id="punto-' + i + '" type="button" aria-label="Ir al paso ' + i + '"></button>';
+  $('puntos').innerHTML = pu;
+  for (i = 1; i <= 11; i++) (function (n) { $('punto-' + n).addEventListener('click', function () { ir(n); }); })(i);
+  $('btn-anterior').addEventListener('click', function () { ir(paso - 1); });
+  $('btn-siguiente').addEventListener('click', function () { ir(paso + 1); });
+  $('btn-pausa').addEventListener('click', alternar);
+  $('btn-zoom-menos').addEventListener('click', function () { zoomar(-1); });
+  $('btn-zoom-mas').addEventListener('click', function () { zoomar(1); });
+  $('btn-iniciar').addEventListener('click', function () { play = !reduce; ir(1); });
+  var fsOk = false;
+  try { fsOk = !!(document.fullscreenEnabled && $('app').requestFullscreen); } catch (e) { fsOk = false; }
+  if (!fsOk) $('btn-pantalla-completa').hidden = true;
+  $('btn-pantalla-completa').addEventListener('click', pantallaCompleta);
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var enBoton = e.target && e.target.tagName === 'BUTTON';
+    if (e.key === 'ArrowLeft') { e.preventDefault(); ir(paso - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); ir(paso + 1); }
+    else if (e.key === ' ' && !enBoton) { e.preventDefault(); alternar(); }
+    else if ((e.key === 'f' || e.key === 'F') && fsOk) { pantallaCompleta(); }
+  });
+
+  var q = new URLSearchParams(location.search), n = parseInt(q.get('paso'), 10);
+  try {
+    var tema = q.get('tema');
+    if (tema === 'oscuro') document.documentElement.setAttribute('data-theme', 'dark');
+    else if (tema === 'claro') document.documentElement.setAttribute('data-theme', 'light');
+  } catch (e) { /* sin efecto */ }
+  var z = parseFloat(q.get('zoom')); if (z) { var ix = ZOOMS.indexOf(z); if (ix >= 0) zi = ix; }
+  ir(isNaN(n) ? 0 : n, false);
+  ajustar(svg);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ajustar(svg); renderFx(vista); });
+}
+iniciar();
+})();
+</script>
+</body>
+</html>
