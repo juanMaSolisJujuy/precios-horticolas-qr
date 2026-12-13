@@ -1,10 +1,16 @@
 import math
 import unicodedata
+from pathlib import Path
 import streamlit as st
+import streamlit.components.v1 as components
 import psycopg2
 import pandas as pd
 
-st.set_page_config(page_title="Precios Hortícolas Jujuy", page_icon="🥬", layout="centered")
+st.set_page_config(
+    page_title="Precios Hortícolas Jujuy",
+    page_icon="🥬",
+    layout="wide",
+)
 
 def get_conn():
     return psycopg2.connect(st.secrets["DB_URI"], sslmode="require")
@@ -27,7 +33,6 @@ def consulta_a_vector_768(consulta: str) -> str:
     w3 = sum(1.0 for k in kw_ramal if k in t)
     w4 = sum(1.0 for k in kw_margen if k in t)
 
-    # Si es una frase general sin palabras clave específicas, activa búsqueda transversal equilibrada
     if (w1 + w2 + w3 + w4) == 0:
         w1, w2, w3, w4 = 0.55, 0.55, 0.45, 0.65
 
@@ -41,10 +46,14 @@ def consulta_a_vector_768(consulta: str) -> str:
     vec_norm = [x / norma for x in arr]
     return "[" + ",".join(f"{x:.6f}" for x in vec_norm) + "]"
 
-st.title("🥬 Precios Hortícolas | Jujuy")
+st.title("🥬 Precios Hortícolas — Jujuy")
 st.caption("Consulta híbrida: Esquema Relacional + Búsqueda Semántica (`PostgreSQL + pgvector`) — FCA / FI - UNJu")
 
-tab_sem, tab_rel = st.tabs(["🔍 Búsqueda Semántica", "📊 Matriz Relacional (P_ijkt)"])
+tab_sem, tab_rel, tab_rec = st.tabs([
+    "🔍 Búsqueda Semántica",
+    "📊 Matriz Relacional (P_ijkt)",
+    "🗺️ Recorrido del Relevamiento",
+])
 
 with tab_sem:
     st.markdown("**Consultas rápidas de ejemplo (tocá una para probar):**")
@@ -155,3 +164,14 @@ with tab_rel:
         st.dataframe(pd.DataFrame(datos, columns=columnas), use_container_width=True, hide_index=True)
     except Exception as e:
         st.error(f"Error al cargar la tabla relacional: {e}")
+
+with tab_rec:
+    ruta_html = Path(__file__).parent / "recorrido-relevamiento.html"
+    if ruta_html.exists():
+        html_recorrido = ruta_html.read_text(encoding="utf-8")
+        components.html(html_recorrido, height=860, scrolling=True)
+    else:
+        st.warning(
+            "No se encontró el archivo `recorrido-relevamiento.html` en la raíz del repositorio. "
+            "Subilo junto a `app.py` en GitHub para visualizar el recorrido interactivo."
+        )
